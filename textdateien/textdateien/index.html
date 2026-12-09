@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Textdateien in Python</title>
+  <meta name="description" content="Interaktive Lernseite zu Textdateien in Python: Dateien öffnen, lesen, schreiben, Dateimodi, with-Anweisung, strip(), split() und CSV-Dateien mit split() und csv.DictReader.">
+  <meta name="theme-color" content="#2563c9">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563c9'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='bold' font-size='11' fill='white' text-anchor='middle'%3Etxt%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">Python · Dateien</p>
+      <h1>Textdateien in Python</h1>
+      <p class="lead">Daten dauerhaft speichern: Textdateien mit <code>open()</code> und <code>with</code> öffnen, lesen und schreiben – und CSV-Dateien mit <code>split()</code> oder <code>csv.DictReader</code> einlesen, auswerten und mit <code>write()</code> oder <code>csv.DictWriter</code> speichern.</p>
+    </div>
+    <button class="theme-toggle" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Inhalt">
+  <div class="wrap toc-inner">
+    <a href="#was">Was sind Textdateien?</a>
+    <a href="#oeffnen">Öffnen &amp; Modi</a>
+    <a href="#lesen">Lesen</a>
+    <a href="#schreiben">Schreiben</a>
+    <a href="#csv">CSV-Dateien</a>
+    <a href="#csv-modul">csv.DictReader</a>
+    <a href="#ganz-schreiben">CSV schreiben</a>
+    <a href="#fehler">Typische Fehler</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 1 Was -->
+  <section id="was" class="section">
+    <h2><span class="num">1</span> Was sind Textdateien?</h2>
+    <p>Bisher lagen alle Daten – Eingaben des Benutzers ebenso wie berechnete Ergebnisse – nur im <strong>Arbeitsspeicher</strong>. Dieser ist flüchtig: Nach dem Programmende sind die Daten verloren.</p>
+    <p><strong>Textdateien</strong> speichern Daten <strong>dauerhaft</strong> auf der Festplatte. Sie bestehen aus Zeichen, die in <strong>Zeilen</strong> angeordnet sind und nacheinander (sequenziell) gelesen werden. Am Ende jeder Zeile steht ein unsichtbares Zeilenumbruch-Zeichen, in Python <code>\n</code> geschrieben.</p>
+    <h3>Die drei Schritte beim Dateizugriff</h3>
+    <ol class="plain" style="padding-left:1.4rem">
+      <li><strong>Öffnen</strong> der Datei und Zuweisen zu einer Variablen</li>
+      <li><strong>Zugreifen:</strong> aus der Datei lesen oder in die Datei schreiben</li>
+      <li><strong>Schließen</strong> der Datei</li>
+    </ol>
+  </section>
+
+  <!-- 2.1 Öffnen -->
+  <section id="oeffnen" class="section">
+    <h2><span class="num">2</span> Dateien öffnen – mit with</h2>
+    <p>Die Funktion <code>open()</code> öffnet eine Datei. Sie bekommt den <strong>Dateinamen</strong> und den <strong>Modus</strong>. Liegt die Datei nicht im selben Ordner wie das Programm, muss der Pfad mit angegeben werden. Am einfachsten ist es, Datei und Python-Programm im selben Ordner zu speichern.</p>
+    <p>Weil das Schließen leicht vergessen wird, verwendet man die <strong>with-Anweisung</strong>: Sobald der eingerückte with-Block verlassen wird, schließt Python die Datei automatisch – auch wenn ein Fehler auftritt.</p>
+<pre class="py block">
+with open("notizen.txt", "w", encoding="utf-8") as file:
+    file.write("Hallo Welt!")
+# hier ist die Datei bereits wieder geschlossen
+</pre>
+    <p><code>file</code> ist der Name, unter dem die geöffnete Datei im with-Block angesprochen wird. Der Name ist frei wählbar – <code>file</code> (englisch für Datei) ist üblich.</p>
+    <div class="callout tip">
+      <strong>Tipp: encoding="utf-8" angeben.</strong> Ohne diese Angabe verwendet Python die Standardkodierung des Betriebssystems. Unter Windows werden Umlaute wie ä, ö, ü dann oft falsch gespeichert oder gelesen. Mit <code>encoding="utf-8"</code> funktioniert es auf allen Systemen gleich.
+    </div>
+
+    <h3>Die wichtigsten Modi</h3>
+    <div class="table-wrap">
+      <table class="ops">
+        <thead><tr><th>Modus</th><th>Bedeutung</th><th>Lesen</th><th>Schreiben</th><th>Datei fehlt</th><th>Datei vorhanden</th></tr></thead>
+        <tbody>
+          <tr><td><code>"r"</code></td><td>read – nur lesen (Standard)</td><td>✓</td><td>✗</td><td>Fehler</td><td>wird gelesen</td></tr>
+          <tr><td><code>"w"</code></td><td>write – nur schreiben</td><td>✗</td><td>✓</td><td>wird erstellt</td><td><strong>Inhalt wird gelöscht!</strong></td></tr>
+          <tr><td><code>"a"</code></td><td>append – anhängen</td><td>✗</td><td>✓ (am Ende)</td><td>wird erstellt</td><td>bleibt erhalten, Neues kommt ans Ende</td></tr>
+          <tr><td><code>"r+"</code></td><td>lesen und schreiben</td><td>✓</td><td>✓ (ab Anfang)</td><td>Fehler</td><td>bleibt erhalten, wird ab Beginn überschrieben</td></tr>
+          <tr><td><code>"w+"</code></td><td>schreiben und lesen</td><td>✓</td><td>✓</td><td>wird erstellt</td><td><strong>Inhalt wird gelöscht!</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" id="file-lab">
+      <h3>Datei-Labor: Was passiert mit notizen.txt?</h3>
+      <div class="file" id="fl-file">
+        <div class="file-head"><span>📄 notizen.txt</span><button type="button" class="btn small" id="fl-del">Datei löschen</button></div>
+        <div class="file-body" id="fl-body"></div>
+      </div>
+      <div class="lab-row">
+        <div class="field"><label for="fl-mode">Modus</label>
+          <select id="fl-mode"><option>r</option><option selected>w</option><option>a</option><option>r+</option><option>w+</option></select>
+        </div>
+        <div class="field"><label for="fl-act">Aktion</label>
+          <select id="fl-act"><option value="write">write(text)</option><option value="read">read()</option></select>
+        </div>
+        <div class="field wide" id="fl-tw"><label for="fl-text">text</label><input id="fl-text" type="text" value="Einkaufen\n" autocomplete="off" spellcheck="false"></div>
+        <div class="run-buttons">
+          <button type="button" class="btn primary" id="fl-run">▶ Ausführen</button>
+          <button type="button" class="btn" id="fl-reset">Zurücksetzen</button>
+        </div>
+      </div>
+      <pre class="py no-hl" id="fl-code"></pre>
+      <div class="lab-log" id="fl-log" aria-live="polite"></div>
+      <p class="tool-note"><span class="nl" style="color:#d97706;font-weight:700">↵</span> markiert einen Zeilenumbruch <code>\n</code>. Im Textfeld kannst du <code>\n</code> eintippen.</p>
+    </div>
+      <aside class="ntk" data-title="Warum wird aus „ä“ manchmal „Ã¤“?">
+<p>Eine Datei enthält keine Buchstaben, sondern nur Bytes – also Zahlen. Welche Zahl für welches Zeichen steht, legt die <strong>Zeichenkodierung</strong> fest. In UTF-8 wird „ä“ als zwei Bytes gespeichert. Liest ein Programm die Datei mit einer anderen Kodierung (z. B. der alten Windows-Kodierung), deutet es jedes Byte einzeln als Zeichen – und aus „ä“ wird „Ã¤“, aus „ü“ wird „Ã¼“.</p>
+      <p>Solchen Zeichensalat nennt man <strong>Mojibake</strong> (japanisch für „verwandelte Zeichen“). Deshalb steht in allen Beispielen <code>encoding="utf-8"</code>: beim Schreiben und beim Lesen dieselbe Kodierung.</p>
+    </aside>
+  </section>
+
+  <!-- 2.2 Lesen -->
+  <section id="lesen" class="section">
+    <h2><span class="num">2.1</span> Aus einer Datei lesen</h2>
+    <p>Eine geöffnete Datei kann man mit einer <code>for</code>-Schleife <strong>zeilenweise</strong> durchlaufen. Jede Zeile ist ein String – <strong>einschließlich</strong> des Zeilenumbruchs <code>\n</code> am Ende. Weil <code>print()</code> selbst noch einen Zeilenumbruch anhängt, entstehen in der Ausgabe Leerzeilen.</p>
+    <p><strong>Beispiel:</strong> Achte im Arbeitsspeicher auf das <code>\n</code> am Ende von <code>line</code> und auf die Leerzeilen in der Ausgabe.</p>
+    <div class="example" data-example="lesen1"></div>
+    <p>In der Ausgabe steht nach „Brot“ und nach „Milch“ jeweils eine <strong>leere Zeile</strong>: Die erste Zeilenschaltung stammt aus der Datei (<code>'Brot\n'</code>), die zweite fügt <code>print()</code> hinzu.</p>
+    <p>Abhilfe schafft <code>strip()</code>: Es entfernt Leerzeichen, Tabulatoren und Zeilenumbrüche am <strong>Anfang und Ende</strong> eines Strings.</p>
+    <div class="example" data-example="lesen2"></div>
+    <div class="table-wrap">
+      <table class="ops">
+        <thead><tr><th>Methode</th><th>Liefert</th></tr></thead>
+        <tbody>
+          <tr><td><code>file.read()</code></td><td>den gesamten Inhalt als <strong>einen</strong> String</td></tr>
+          <tr><td><code>file.readline()</code></td><td>die <strong>nächste</strong> Zeile als String (z. B. für eine Überschriftenzeile)</td></tr>
+          <tr><td><code>file.readlines()</code></td><td>alle Zeilen als <strong>Liste</strong> von Strings</td></tr>
+          <tr><td><code>for line in file:</code></td><td>die Zeilen nacheinander – speichersparend auch bei großen Dateien</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2.3 Schreiben -->
+  <section id="schreiben" class="section">
+    <h2><span class="num">2.2</span> In eine Datei schreiben</h2>
+    <p>Zum Schreiben wird die Datei im Modus <code>"w"</code> (überschreiben) oder <code>"a"</code> (anhängen) geöffnet. Die Methode <code>write(text)</code> schreibt einen String in die Datei. Dabei gilt:</p>
+    <ul class="plain">
+      <li><code>write()</code> akzeptiert <strong>nur Strings</strong>. Zahlen müssen vorher mit <code>str()</code> umgewandelt werden.</li>
+      <li><code>write()</code> fügt <strong>keinen</strong> Zeilenumbruch hinzu. Soll eine neue Zeile beginnen, muss <code>\n</code> angehängt werden.</li>
+    </ul>
+    <div class="compare">
+      <div>
+        <div class="syntax-label">Text schreiben</div>
+<pre class="py">
+with open("notizen.txt", "w", encoding="utf-8") as file:
+    file.write("Hallo Welt!\n")
+    file.write("Noch eine Zeile.\n")
+</pre>
+      </div>
+      <div>
+        <div class="syntax-label">Zahlen schreiben</div>
+<pre class="py">
+with open("zahlen.txt", "w", encoding="utf-8") as file:
+    for i in range(1, 101):
+        file.write(str(i) + "\n")
+</pre>
+      </div>
+    </div>
+    <p class="small">Die zweite Datei enthält danach die Zahlen 1 bis 100, jede in einer eigenen Zeile. Beim Einlesen erhält man sie wieder als Strings und muss sie mit <code>int()</code> zurückwandeln, um damit zu rechnen.</p>
+      <aside class="ntk" data-title="Passwörter gehören nie im Klartext in eine Datei">
+<p>2009 wurde der Spieleanbieter RockYou gehackt. Er hatte die Passwörter von rund <strong>32 Millionen</strong> Nutzern im Klartext gespeichert – lesbar wie eine normale Textdatei. Die Liste ist bis heute eines der wichtigsten Werkzeuge beim Passwortknacken. Das häufigste Passwort darin: <code>123456</code>.</p>
+      <p>Richtig ist es, Passwörter nur als <strong>Hashwert</strong> zu speichern: eine Art Fingerabdruck, aus dem sich das Passwort nicht zurückrechnen lässt. Beim Anmelden wird das eingegebene Passwort ebenso umgerechnet und nur der Fingerabdruck verglichen. In Python helfen dabei Module wie <code>hashlib</code>.</p>
+    </aside>
+  </section>
+
+  <!-- 3 CSV -->
+  <section id="csv" class="section">
+    <h2><span class="num">3</span> CSV-Dateien lesen und auswerten</h2>
+    <p><strong>CSV-Dateien</strong> (<em>comma-separated values</em>) sind ganz normale Textdateien, die Tabellen speichern: Jede Zeile ist ein Datensatz, die Werte darin sind durch ein <strong>Trennzeichen</strong> getrennt. In Deutschland ist das meist ein Semikolon <code>;</code>, weil das Komma schon für Dezimalzahlen steht. Die erste Zeile enthält in der Regel die <strong>Spaltenüberschriften</strong> (Kopfzeile). CSV-Dateien lassen sich auch mit Excel öffnen – jedes Semikolon trennt dort eine Spalte.</p>
+    <div class="compare">
+      <div>
+        <div class="syntax-label">wetter.csv im Editor</div>
+<pre class="py no-hl">
+Stadt;Temperatur;Regen
+Saarlouis;12.5;3.2
+Dillingen;11.8;4
+Saarbrücken;13.1;0.5
+Merzig;10.9;6.75
+</pre>
+      </div>
+      <div>
+        <div class="syntax-label">dieselbe Datei in Excel</div>
+        <div class="table-wrap"><table class="ops">
+          <thead><tr><th>Stadt</th><th>Temperatur</th><th>Regen</th></tr></thead>
+          <tbody><tr><td>Saarlouis</td><td>12.5</td><td>3.2</td></tr><tr><td>Dillingen</td><td>11.8</td><td>4</td></tr><tr><td>Saarbrücken</td><td>13.1</td><td>0.5</td></tr><tr><td>Merzig</td><td>10.9</td><td>6.75</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+    <p>Eine CSV-Datei liest man in vier Schritten und gibt sie im fünften als Tabelle aus. Die Schritte 1 bis 4 nutzen nur Dinge, die Sie schon kennen.</p>
+
+    <h3>Schritt 1: Eine Zeile zerlegen</h3>
+    <p>Jede Zeile kommt als String aus der Datei – mit <code>\n</code> am Ende. <code>strip()</code> entfernt den Zeilenumbruch, <code>split(";")</code> trennt an jedem Semikolon. Heraus kommt eine <strong>Liste</strong>, die wir <code>info</code> nennen.</p>
+<pre class="py block">
+line = "Saarlouis;12.5;3.2\n"
+info = line.strip().split(";")   # ['Saarlouis', '12.5', '3.2']
+print(info[0])                   # Saarlouis
+print(float(info[1]) + 1)        # 13.5
+</pre>
+    <div class="callout"><strong>Alle Werte sind Strings.</strong> Auch <code>'12.5'</code> ist ein Text. Zum Rechnen wandelt man ihn mit <code>float()</code> (bzw. <code>int()</code>) um.</div>
+
+    <h3>Schritt 2: Die Kopfzeile mit readline() lesen</h3>
+    <p>Die erste Zeile enthält keine Messwerte, sondern die Spaltennamen. Man liest sie <strong>vor</strong> der Schleife mit <code>readline()</code>. Die Schleife macht danach mit der zweiten Zeile weiter – die Kopfzeile wird also nicht mit ausgewertet.</p>
+    <div class="example" data-example="csv_kopf"></div>
+
+    <h3>Schritt 3: Alle Zeilen in einer Liste sammeln</h3>
+    <p>Damit man die Daten nach dem Einlesen noch auswerten kann, hängt man jede Liste <code>info</code> an eine Liste <code>table</code> an.</p>
+<pre class="py block">
+table = []          # leere Liste für die Datensätze
+
+with open("wetter.csv", "r", encoding="utf-8") as file:
+    header = file.readline().strip().split(";")    # Kopfzeile
+    for line in file:
+        info = line.strip().split(";")
+        table.append(info)
+</pre>
+    <div class="callout tip"><strong>Eine Liste mit Listen darin?</strong> Ja – aber Sie brauchen dafür nichts Neues. <code>table</code> enthält für jede Stadt genau die Liste <code>info</code> aus Schritt 1:<br><code>[['Saarlouis', '12.5', '3.2'], ['Dillingen', '11.8', '4'], …]</code><br>Mit <code>for info in table:</code> bekommen Sie diese Listen nacheinander wieder zurück. Mit <code>info</code> arbeiten Sie dann wie mit jeder anderen Liste aus Kapitel 10.</div>
+
+    <h3>Schritt 4: Auswerten mit for info in table</h3>
+    <p>Gehe das Programm mit „Schritt“ durch und beobachte im Arbeitsspeicher, wie <code>info</code> bei jedem Durchlauf eine andere Stadt enthält.</p>
+    <div class="example" data-example="csv_auswerten"></div>
+
+    <div class="card" id="csv-lab">
+      <h3>CSV-Labor: wetter.csv</h3>
+      <div class="lab-row">
+        <div class="field wide" style="flex:1 1 100%"><label for="csv-in">Inhalt der Datei (bearbeitbar)</label>
+          <textarea id="csv-in" rows="6" spellcheck="false" style="width:100%;font-family:var(--mono);font-size:.9rem;border:1px solid var(--border);border-radius:8px;padding:.5rem;background:var(--surface);color:var(--text)"></textarea>
+        </div>
+      </div>
+      <div class="lab-row">
+        <div class="field"><label for="csv-line">Zeile untersuchen</label><select id="csv-line"></select></div>
+        <div class="field"><label for="csv-col">Spalte auswerten</label><select id="csv-col"></select></div>
+      </div>
+      <div class="tool-result" id="csv-steps" aria-live="polite"></div>
+      <div class="syntax-label" style="margin-top:1rem">Quellcode zum Auswerten der gewählten Spalte</div>
+      <pre class="py no-hl" id="csv-eval-code"></pre>
+      <div class="syntax-label" style="margin-top:.6rem">Ausgabe</div>
+      <div class="console" id="csv-eval-out" style="min-height:0"></div>
+      <p class="tool-note">Wähle oben eine andere Spalte – der Index im Code passt sich an.</p>
+    </div>
+
+    <h3>Schritt 5: Als Tabelle ausgeben mit tabulate</h3>
+    <p>Die externe Bibliothek <code>tabulate</code> gibt <code>table</code> übersichtlich als Tabelle aus. Die Kopfzeile <code>header</code> liefert die Überschriften.</p>
+<pre class="py block">
+import tabulate     # externe Bibliothek, vorher installieren: py -m pip install tabulate
+
+print(tabulate.tabulate(table, headers=header))
+</pre>
+    <div class="syntax-label">Ausgabe (Inhalt aus dem CSV-Labor)</div>
+    <div class="ascii" id="csv-table"></div>
+    <div class="callout">
+      <strong>tabulate ist eine externe Bibliothek.</strong> Sie wird einmalig im Terminal (z. B. in VS Code) installiert: <code>py -m pip install tabulate</code> unter Windows bzw. <code>python3 -m pip install tabulate</code>. In einem Jupyter-Notebook genügt eine Zelle mit <code>%pip install tabulate</code>.
+    </div>
+  </section>
+
+  <!-- 3.1 csv.DictReader -->
+  <section id="csv-modul" class="section">
+    <h2><span class="num">3.1</span> CSV-Dateien lesen mit csv.DictReader</h2>
+    <p>Mit <code>split(";")</code> greift man über einen <strong>Index</strong> auf die Spalten zu: <code>info[1]</code> ist die Temperatur. Bei vielen Spalten muss man sich merken, welche Nummer wofür steht. Das Modul <code>csv</code> aus der Standardbibliothek bietet den <code>DictReader</code>: Er macht aus jeder Zeile ein <strong>Dictionary</strong> (Kapitel 12), dessen Schlüssel die Spaltenüberschriften sind. Statt <code>info[1]</code> schreibt man dann <code>entry["Temperatur"]</code>.</p>
+    <div class="table-wrap">
+      <table class="ops">
+        <thead><tr><th>Werkzeug</th><th>Liefert pro Zeile</th><th>Zugriff auf die Temperatur</th></tr></thead>
+        <tbody>
+          <tr><td><code>split(";")</code></td><td>eine Liste von Strings: <code>['Saarlouis', '12.5', '3.2']</code></td><td><code>info[1]</code></td></tr>
+          <tr><td><code>csv.DictReader</code></td><td>ein Dictionary: <code>{'Stadt': 'Saarlouis', 'Temperatur': '12.5', 'Regen': '3.2'}</code></td><td><code>entry["Temperatur"]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>So geht es – in vier Schritten</h3>
+    <ol class="plain" style="padding-left:1.4rem">
+      <li><code>import csv</code> – das Modul gehört zur Standardbibliothek, eine Installation ist nicht nötig.</li>
+      <li>Datei wie gewohnt mit <code>with open(…)</code> öffnen.</li>
+      <li><code>reader = csv.DictReader(file, delimiter=";")</code> – <code>delimiter</code> gibt das Trennzeichen an (ohne Angabe erwartet das Modul ein Komma). Der <code>reader</code> liest die Kopfzeile <strong>selbst</strong>: Ein <code>readline()</code> ist nicht nötig.</li>
+      <li><code>for entry in reader:</code> – jede weitere Zeile kommt als Dictionary. Auch hier sind alle Werte <strong>Strings</strong>: zum Rechnen <code>float(entry["Temperatur"])</code>.</li>
+    </ol>
+    <p><strong>Beispiel:</strong> Dieselbe Durchschnittstemperatur wie oben – diesmal mit <code>DictReader</code>. Achte im Arbeitsspeicher auf <code>entry</code>.</p>
+    <div class="example" data-example="csv_dict"></div>
+    <div class="card" id="csv-compare">
+      <h3>Was liefert die Schleife? (Inhalt aus dem CSV-Labor)</h3>
+      <div class="seg" role="group" aria-label="Werkzeug">
+        <button type="button" data-m="split" aria-pressed="true">split(";")</button>
+        <button type="button" data-m="dict" aria-pressed="false">csv.DictReader</button>
+      </div>
+      <div class="lab-log" id="csv-compare-out" aria-live="polite"></div>
+    </div>
+    <div class="callout tip">
+      <strong>Welche Variante?</strong> Beide liefern dieselben Daten. <code>DictReader</code> macht den Code besser lesbar, weil man Spalten über ihren Namen statt über einen Index anspricht. Außerdem kommt er mit Sonderfällen zurecht, z. B. einem Wert, der selbst ein Semikolon enthält (<code>"Müller; Söhne"</code> in Anführungszeichen) – <code>split()</code> würde dort falsch trennen.
+    </div>
+  </section>
+
+  <!-- 4 CSV schreiben -->
+  <section id="ganz-schreiben" class="section">
+    <h2><span class="num">4</span> CSV-Dateien schreiben</h2>
+    <p>Eine CSV-Datei ist eine Textdatei – man schreibt sie also ganz normal mit <code>open(…, "w")</code> und <code>write()</code>. Zuerst kommt die Kopfzeile, danach in einer Schleife eine Zeile pro Datensatz. Liegen die Daten in einer Liste <code>table</code>, durchläuft man sie wieder mit <code>for info in table:</code>.</p>
+    <p><strong>Beispiel:</strong> Gehe das Programm mit „Schritt“ durch und beobachte, wie die Datei wächst.</p>
+    <div class="example" data-example="schreiben_csv"></div>
+    <h3>Dictionaries speichern mit csv.DictWriter</h3>
+    <p>Liegen die Daten als <strong>Dictionaries</strong> vor, übernimmt der <code>DictWriter</code> aus dem Modul <code>csv</code> das Schreiben – das Gegenstück zum <code>DictReader</code>.</p>
+    <ol class="plain" style="padding-left:1.4rem">
+      <li>Datei mit <code>"w"</code> und zusätzlich <code>newline=""</code> öffnen – sonst entstehen unter Windows Leerzeilen zwischen den Datensätzen.</li>
+      <li><code>writer = csv.DictWriter(file, fieldnames=spalten, delimiter=";")</code> – <code>fieldnames</code> legt fest, welche Schlüssel in welcher Reihenfolge als Spalten geschrieben werden.</li>
+      <li><code>writer.writeheader()</code> schreibt die Kopfzeile.</li>
+      <li><code>writer.writerow(entry)</code> schreibt ein Dictionary als eine Zeile – Zahlen werden automatisch umgewandelt.</li>
+    </ol>
+    <div class="example" data-example="csv_dictwriter"></div>
+    <h3>Drei Wege im Vergleich</h3>
+    <div class="card" id="write-compare">
+      <div class="seg" role="group" aria-label="Variante">
+        <button type="button" data-w="txt" aria-pressed="true">Textdatei</button>
+        <button type="button" data-w="csvw" aria-pressed="false">CSV-Datei</button>
+        <button type="button" data-w="dictwriter" aria-pressed="false">csv.DictWriter</button>
+      </div>
+      <pre class="py no-hl" id="wc-code" style="margin-top:.8rem"></pre>
+      <div class="file" style="margin-top:.6rem">
+        <div class="file-head"><span id="wc-name"></span></div>
+        <div class="file-body" id="wc-file"></div>
+      </div>
+      <p class="tool-note" id="wc-note"></p>
+    </div>
+  </section>
+
+  <!-- Fehler -->
+  <section id="fehler" class="section">
+    <h2><span class="num">!</span> Typische Fehler</h2>
+    <div class="errors">
+      <div class="err-card">
+        <h3>Datei nicht gefunden</h3>
+<pre class="py bad">open("daten.txt", "r")
+# FileNotFoundError</pre>
+<pre class="py good"># Datei in denselben Ordner wie das
+# Programm legen oder Pfad angeben</pre>
+        <p>Im Lesemodus muss die Datei existieren. Häufige Ursachen: Tippfehler im Namen oder falscher Ordner.</p>
+      </div>
+      <div class="err-card">
+        <h3>Zahl statt String schreiben</h3>
+<pre class="py bad">file.write(42)</pre>
+<pre class="py good">file.write(str(42) + "\n")</pre>
+        <p><code>TypeError: write() argument must be str, not int</code></p>
+      </div>
+      <div class="err-card">
+        <h3>Daten versehentlich gelöscht</h3>
+<pre class="py bad">open("log.txt", "w")   # zum Ergänzen</pre>
+<pre class="py good">open("log.txt", "a")</pre>
+        <p>Modus <code>"w"</code> leert eine vorhandene Datei sofort beim Öffnen. Zum Ergänzen nimmt man <code>"a"</code>.</p>
+      </div>
+      <div class="err-card">
+        <h3>Kopfzeile mitgerechnet</h3>
+<pre class="py bad">for line in file:
+    info = line.strip().split(";")
+    summe += float(info[1])</pre>
+<pre class="py good">header = file.readline()
+for line in file:
+    ...</pre>
+        <p><code>ValueError: could not convert string to float: 'Temperatur'</code> – die Kopfzeile vorher mit <code>readline()</code> lesen.</p>
+      </div>
+      <div class="err-card">
+        <h3>Leerzeilen in der CSV-Datei</h3>
+<pre class="py bad">open("noten.csv", "w", encoding="utf-8")</pre>
+<pre class="py good">open("noten.csv", "w", encoding="utf-8", newline="")</pre>
+        <p>Schreibt man mit <code>csv.DictWriter</code>, entstehen unter Windows ohne <code>newline=""</code> zusätzliche Leerzeilen zwischen den Datensätzen.</p>
+      </div>
+      <div class="err-card">
+        <h3>Mit eingelesenen Zahlen rechnen</h3>
+<pre class="py bad">summe = summe + line</pre>
+<pre class="py good">summe = summe + float(line.strip())</pre>
+        <p>Aus Dateien kommen immer Strings. Zum Rechnen müssen sie umgewandelt werden.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="section">
+    <h2><span class="num">?</span> Teste dich selbst</h2>
+    <p>Wähle jeweils eine Antwort. Du bekommst sofort eine Rückmeldung.</p>
+    <div id="quiz-list" class="quiz"></div>
+    <p id="quiz-score" class="quiz-score" aria-live="polite"></p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Lernseite „15 Textdateien“ · Python</p>
+    <p class="small">© 2026 V. Paul · TGBBZ Dillingen</p>
+    <p class="small">Hinweis: Die Programme auf dieser Seite werden im Browser simuliert.</p>
+  </div>
+</footer>
+
+<script src="js/engine.js" defer></script>
+<script src="js/seite.js?v=2026-12-09b" defer></script>
+<script src="js/extras.js" defer></script>
+</body>
+</html>
