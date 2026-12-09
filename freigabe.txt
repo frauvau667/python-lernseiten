@@ -14,9 +14,9 @@ eva
 verzweigungen
 schleifen
 listen
-# mehrdimensionale listen
+mehrdimensionale listen
 dictionaries
 bibliotheken
 funktionen
-# textdateien
+textdateien
 # strings
